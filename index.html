@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcanist — Competitor Study Checklist</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f7f5f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid #e0ddd6;
+    }
+
+    .brand-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 0.4rem;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 1rem;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 3px;
+      background: #e0ddd6;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #1a1a1a;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      color: #999;
+      min-width: 52px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tier-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #bbb;
+      margin: 2rem 0 0.75rem;
+    }
+
+    .section {
+      background: #fff;
+      border: 1px solid #e8e5df;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      user-select: none;
+      background: #faf9f7;
+      border-bottom: 1px solid #e8e5df;
+      transition: background 0.15s;
+    }
+
+    .section-header:hover {
+      background: #f3f1ed;
+    }
+
+    .section-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      color: #aaa;
+      font-weight: 400;
+    }
+
+    .section-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .section-count {
+      font-size: 11px;
+      color: #bbb;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chevron {
+      width: 14px;
+      height: 14px;
+      color: #ccc;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .chevron.open {
+      transform: rotate(90deg);
+    }
+
+    .items { display: block; }
+    .items.collapsed { display: none; }
+
+    .item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid #f0ede8;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .item:last-child { border-bottom: none; }
+    .item:hover { background: #faf9f7; }
+    .item.done { opacity: 0.4; }
+
+    .checkbox {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid #ccc;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .item.done .checkbox {
+      background: #1a1a1a;
+      border-color: #1a1a1a;
+    }
+
+    .checkmark {
+      display: none;
+      width: 8px;
+      height: 5px;
+      border-left: 1.5px solid #fff;
+      border-bottom: 1.5px solid #fff;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+
+    .item.done .checkmark { display: block; }
+
+    .item-text {
+      font-size: 13px;
+      color: #333;
+      line-height: 1.55;
+    }
+
+    .item.done .item-text {
+      text-decoration: line-through;
+      color: #bbb;
+    }
+
+    .cross-section {
+      background: #fff;
+      border: 1px solid #e8e5df;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+
+    .cross-header {
+      padding: 0.85rem 1rem;
+      background: #faf9f7;
+      border-bottom: 1px solid #e8e5df;
+    }
+
+    .cross-header-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e0ddd6;
+      font-size: 11px;
+      color: #ccc;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="page-header">
+    <div class="brand-label">Arcanist</div>
+    <div class="page-title">Competitor study checklist</div>
+    <div class="progress-row">
+      <div class="progress-bar">
+        <div class="progress-fill" id="prog-fill"></div>
+      </div>
+      <div class="progress-label" id="prog-label">0 / 47</div>
+    </div>
+  </div>
+
+  <div class="tier-label">Tier 1 — direct denim reference (global)</div>
+
+  <div class="section" id="s-apc">
+    <div class="section-header" onclick="toggleSection('apc')">
+      <div class="section-left">
+        <span class="section-name">A.P.C.</span>
+        <span class="section-tag">France · most important case study</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-apc"></span>
+        <svg class="chevron open" id="chv-apc" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-apc">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Read APC's "Denim Bible" (99 questions) on their website — study how material knowledge becomes brand identity</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Map their core SKU range — notice how few cuts they offer and how little that range has changed in 35 years</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study their Butler program (pre-broken-in jeans on request) as a reference for Arcanist's Fade Future concept</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Find Jean Touitou interviews on launching raw denim when the market was doing the opposite — this mirrors Arcanist's founding logic</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study APC collaborations (Kanye, Carhartt WIP) — how did they bring new audiences without compromising the core? Note the sequencing</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="s-nudie">
+    <div class="section-header" onclick="toggleSection('nudie')">
+      <div class="section-left">
+        <span class="section-name">Nudie Jeans</span>
+        <span class="section-tag">Sweden · repair-as-community model</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-nudie"></span>
+        <svg class="chevron open" id="chv-nudie" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-nudie">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Read their sustainability reports (on their website) — specifically how the repair program was structured financially from day one</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Map their store rollout timeline — when did the first repair shop open, how many years after founding, what came before it</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study "Free Repairs Forever" as a marketing tagline — understand how a service became their most powerful acquisition tool</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Read the WWD interview about their retreat from wholesale — understand the specific mistakes they made scaling too fast</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study their loyalty program "c/o Nudie Jeans" (340k members) — what actions earn points, how they track circular engagement</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Find their "Your Year in Jeans" email campaign — direct analogue of what Arcanist's Fade Archive could become digitally</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="s-japanese">
+    <div class="section-header" onclick="toggleSection('japanese')">
+      <div class="section-left">
+        <span class="section-name">Japanese selvedge brands</span>
+        <span class="section-tag">Oni · Samurai · Iron Heart</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-japanese"></span>
+        <svg class="chevron open" id="chv-japanese" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-japanese">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Join r/rawdenim — spend one week reading before posting anything, understand the language, hierarchy, and fade documentation culture</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Find threads where Indian users discuss buying Japanese selvedge — these are Arcanist's founding community, self-identified</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study how these brands distribute globally without retail — role of specialist stockists like Denimio, Self Edge, Blue in Green</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Document their price points (Iron Heart $400+, Samurai $300+) — anchor what ₹9,000 looks like in this world (extremely accessible)</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Screenshot and save the most upvoted fade documentation posts — this is the content model for Arcanist's Fade Diaries</div></div>
+    </div>
+  </div>
+
+  <div class="tier-label">Tier 2 — Indian premium D2C brand building</div>
+
+  <div class="section" id="s-kama">
+    <div class="section-header" onclick="toggleSection('kama')">
+      <div class="section-left">
+        <span class="section-name">Kama Ayurveda</span>
+        <span class="section-tag">most instructive Indian case study</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-kama"></span>
+        <svg class="chevron open" id="chv-kama" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-kama">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Visit a Kama store physically — study the design, packaging, staff behavior, and sensory experience as a brand argument</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Research their early years — how they priced, where they placed first stores, what channel expansion they refused</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study their ingredient storytelling — how a single herb becomes a luxury object through provenance and specificity</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Find their first press coverage — understand how a philosophy brand gets written about before it has revenue to speak of</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="s-bsc">
+    <div class="section-header" onclick="toggleSection('bsc')">
+      <div class="section-left">
+        <span class="section-name">Bombay Shirt Company</span>
+        <span class="section-tag">consumer education as marketing</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-bsc"></span>
+        <svg class="chevron open" id="chv-bsc" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-bsc">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study their first-time customer onboarding flow — how they explain made-to-measure, build trust, and justify the price premium</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Map their content strategy — how much is educational (fit guides, fabric explainers) vs aspirational</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study their repeat purchase mechanics — Fit Profiles, frictionless reordering — think about Arcanist's equivalent for a second pair</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Read founder Akshay Narvekar interviews on converting Indian consumers to paying more for a custom shirt</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="s-monkstory">
+    <div class="section-header" onclick="toggleSection('monkstory')">
+      <div class="section-left">
+        <span class="section-name">Monkstory</span>
+        <span class="section-tag">identity-first brand model</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-monkstory"></span>
+        <svg class="chevron open" id="chv-monkstory" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-monkstory">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Read the Medium piece "How Monkstory Hit ₹4 Crore Without Funding by Making Customers Into Monks" in full</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study specifically how they named their community — the "Monk" identity — map it against how Arcanist names the Fade Society</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Note ₹4 crore revenue after 8 years bootstrapped — have an honest conversation about whether that trajectory suits Arcanist's cost structure</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study their profit-sharing pledge with customers — consider whether a founding Fade Society version makes sense for Arcanist</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="s-mom">
+    <div class="section-header" onclick="toggleSection('mom')">
+      <div class="section-left">
+        <span class="section-name">Monks of Method</span>
+        <span class="section-tag">closest existing Indian analogue</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-mom"></span>
+        <svg class="chevron open" id="chv-mom" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-mom">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Buy a pair of their Indian selvedge denim jeans — experience the product, packaging, onboarding, and quality firsthand</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study why they have remained small despite doing many right things — is it a story, discovery, or distribution problem</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Read their "Monks Pledge" document on their website — closest existing Indian articulation of Arcanist's brand philosophy</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Map their price points against Arcanist's ₹6k–9k — understand the room above them and whether the market treats them differently</div></div>
+    </div>
+  </div>
+
+  <div class="tier-label">Tier 3 — adjacent category cult brand building</div>
+
+  <div class="section" id="s-hidesign">
+    <div class="section-header" onclick="toggleSection('hidesign')">
+      <div class="section-left">
+        <span class="section-name">Hidesign</span>
+        <span class="section-tag">craft origin · export credibility first</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-hidesign"></span>
+        <svg class="chevron open" id="chv-hidesign" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-hidesign">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study the origin story — Pondicherry, vegetable-tanned leather, Auroville — extract the formula: specific place + specific process + founder obsession</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Find Dilnawaz Fozdar interviews on building export credibility before domestic — consider whether Arcanist needs an international signal early</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Visit a Hidesign store — study how they communicate craft inside retail (material samples, maker notes, provenance signage)</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="s-paperboat">
+    <div class="section-header" onclick="toggleSection('paperboat')">
+      <div class="section-left">
+        <span class="section-name">Paper Boat</span>
+        <span class="section-tag">emotion as primary brand architecture</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-paperboat"></span>
+        <svg class="chevron open" id="chv-paperboat" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-paperboat">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Watch their early advertising films on YouTube — study how nostalgia was operationalized as a primary brand emotion</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Extract the structural formula: ordinary product + specific memory + sensory specificity = emotional moat — map onto Arcanist's fade timeline</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study their packaging language — how handwritten bottle text does the brand's work — apply to Arcanist's product tags and maker notes</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="s-rr">
+    <div class="section-header" onclick="toggleSection('rr')">
+      <div class="section-left">
+        <span class="section-name">Rare Rabbit</span>
+        <span class="section-tag">premium Indian menswear · retail positioning</span>
+      </div>
+      <div class="section-right">
+        <span class="section-count" id="cnt-rr"></span>
+        <svg class="chevron open" id="chv-rr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5,3 11,8 5,13"/></svg>
+      </div>
+    </div>
+    <div class="items" id="items-rr">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Map which malls and locations they entered first — the specific retail positioning choices that built their brand perception</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Study their price-to-aspiration equation — what does ₹5k–8k feel like in their stores vs a Levi's store — apply to Arcanist's retail brief</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Find founder interviews on how they refused mid-market retail shelf space even when offered — understand the discipline required</div></div>
+    </div>
+  </div>
+
+  <div class="tier-label">Cross-cutting — three questions to answer across all brands</div>
+
+  <div class="cross-section">
+    <div class="cross-header">
+      <div class="cross-header-title">Answer these for every brand you study</div>
+    </div>
+    <div class="items" id="items-cross">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">At what point did they open physical retail, and what triggered that decision — build Arcanist's own retail timing framework from this</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Did they take outside funding or stay bootstrapped — map the outcomes against brand integrity over time</div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"><div class="checkmark"></div></div><div class="item-text">Where did they find their first 200 true believers — use this to identify where Arcanist's founding community is right now</div></div>
+    </div>
+  </div>
+
+  <div class="footer">Arcanist · competitor study · saved locally in your browser</div>
+
+</div>
+
+<script>
+  const SECTIONS = ['apc','nudie','japanese','kama','bsc','monkstory','mom','hidesign','paperboat','rr'];
+  const STATE_KEY = 'arcanist_checklist_v1';
+
+  function saveState() {
+    const state = {};
+    document.querySelectorAll('.item').forEach((el, i) => {
+      state[i] = el.classList.contains('done');
+    });
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  }
+
+  function loadState() {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return;
+    const state = JSON.parse(raw);
+    document.querySelectorAll('.item').forEach((el, i) => {
+      if (state[i]) el.classList.add('done');
+    });
+  }
+
+  function countSection(id) {
+    const all = document.querySelectorAll('#items-' + id + ' .item');
+    const done = document.querySelectorAll('#items-' + id + ' .item.done');
+    const el = document.getElementById('cnt-' + id);
+    if (el) el.textContent = done.length + ' / ' + all.length;
+  }
+
+  function updateProgress() {
+    const all = document.querySelectorAll('.item');
+    const done = document.querySelectorAll('.item.done');
+    const pct = all.length ? (done.length / all.length * 100) : 0;
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = done.length + ' / ' + all.length;
+  }
+
+  function toggle(el) {
+    el.classList.toggle('done');
+    const itemsEl = el.closest('.items');
+    if (itemsEl) {
+      const sid = itemsEl.id.replace('items-', '');
+      countSection(sid);
+    }
+    updateProgress();
+    saveState();
+  }
+
+  function toggleSection(id) {
+    const items = document.getElementById('items-' + id);
+    const chv = document.getElementById('chv-' + id);
+    if (!items) return;
+    const collapsed = items.classList.toggle('collapsed');
+    if (collapsed) chv.classList.remove('open');
+    else chv.classList.add('open');
+  }
+
+  loadState();
+  SECTIONS.forEach(countSection);
+  updateProgress();
+</script>
+
+</body>
+</html>
